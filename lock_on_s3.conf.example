@@ -1,0 +1,63 @@
+# Example configuration file for lock-on-s3-go
+
+# AWS S3 bucket to use for locking. (Required)
+BUCKET=your-s3-bucket-name
+
+# S3 path prefix for the lock object.
+# Example: "locks/my-app/" will create lock objects like "locks/my-app/deploy_123_taskname"
+S3_LOCK_PATH=locking/deploy
+
+# S3 path prefix for wait queue objects.
+# Example: "wait/my-app/" will create wait objects like "wait/my-app/deploy_123_taskname"
+S3_WAIT_PATH=waiting/deploy
+
+# S3 path prefix for persistent lock achieved objects (audit trail).
+# Example: "achieved/my-app/" will create objects like "achieved/my-app/deploy_123_taskname"
+S3_LOCK_ACHIEVED_PATH=audit/achieved
+
+# Maximum duration a lock can be held, in seconds.
+# This is a critical safety mechanism to prevent indefinite locks. (Required, must be > 0)
+MAX_LOCK_DURATION_SEC=3600 # 1 hour
+
+# How long a lock can go without being refreshed before it's considered stale, in seconds.
+# Must be >= KEEPALIVE_LOOP_SLEEP_SEC.
+LOCK_STALE_SEC=300 # 5 minutes
+
+# How long to sleep between lock acquisition attempts, in seconds.
+LOCK_LOOP_SLEEP_SEC=5
+
+# Delay after successfully acquiring a lock to re-verify its stability, in seconds.
+# Helps mitigate S3 eventual consistency issues.
+LOCK_VERIFY_DELAY_SEC=2
+
+# How long to sleep between keep-alive refreshes, in seconds.
+KEEPALIVE_LOOP_SLEEP_SEC=30
+
+# Maximum number of retries for lock acquisition before giving up.
+MAX_RETRIES=60
+
+# Timeout for graceful shutdown of the protected command, in seconds.
+GRACEFUL_SHUTDOWN_TIMEOUT_SEC=10
+
+# Exponential backoff coefficient for retry delays.
+# Delay = LOCK_LOOP_SLEEP_SEC * (EXP_BACKOFF_COEF ^ attempt_number)
+EXP_BACKOFF_COEF=1.1
+
+# How long a wait queue item is considered valid, in seconds.
+# Items older than this will be ignored during wait queue checks.
+WAIT_STALE_TIME_SEC=300 # 5 minutes
+
+# Whether clients' clocks are assumed to be in sync (1 for true, 0 for false).
+# If 0, a more complex relative time check is used for stale locks.
+CLIENTS_TIME_IN_SYNC=1
+
+# AWS region to use (e.g., us-east-1). Optional, defaults to environment/config.
+# AWS_REGION=us-east-1
+
+# AWS profile to use from ~/.aws/credentials. Optional, defaults to environment/config.
+# AWS_PROFILE=default
+
+# Strategy for the waiting queue when multiple processes are contending for a lock.
+# "FIFO": First-In, First-Out (fair queue, older jobs get priority). (Default)
+# "LIFO": Last-In, First-Out (most recent job survives, older jobs back off).
+WAIT_QUEUE_STRATEGY=FIFO
